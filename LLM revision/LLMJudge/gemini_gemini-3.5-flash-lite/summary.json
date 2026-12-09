@@ -1,0 +1,432 @@
+{
+  "provider": "Google Gemini API",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "1.6",
+  "criteria": {
+    "meaning_pass": "meaning_preservation >= 4 (scale 1-5)",
+    "dialect_clean": "dialect_residue <= 2 (scale 1-5)",
+    "combined_pass": "meaning_pass and dialect_clean"
+  },
+  "reference_text_used": false,
+  "judge_calibration": {
+    "passed": true,
+    "cases": [
+      {
+        "case": "Lebanese dialect-copy control",
+        "passed": true,
+        "meaning_preservation": 5,
+        "dialect_residue": 5
+      },
+      {
+        "case": "Egyptian dialect-copy control",
+        "passed": true,
+        "meaning_preservation": 5,
+        "dialect_residue": 5
+      },
+      {
+        "case": "Qatari dialect-copy control",
+        "passed": true,
+        "meaning_preservation": 5,
+        "dialect_residue": 5
+      },
+      {
+        "case": "Moroccan dialect-copy control",
+        "passed": true,
+        "meaning_preservation": 5,
+        "dialect_residue": 5
+      },
+      {
+        "case": "Tunisian dialect-copy control",
+        "passed": true,
+        "meaning_preservation": 5,
+        "dialect_residue": 5
+      },
+      {
+        "case": "faithful formalization control",
+        "passed": true,
+        "meaning_preservation": 5,
+        "dialect_residue": 1
+      },
+      {
+        "case": "negation reversal control",
+        "passed": true,
+        "meaning_preservation": 2,
+        "dialect_residue": 1
+      },
+      {
+        "case": "unrelated meaning control",
+        "passed": true,
+        "meaning_preservation": 1,
+        "dialect_residue": 1
+      }
+    ]
+  },
+  "completed_at_utc": "2026-12-09T11:44:55.951959+00:00",
+  "systems": {
+    "one_per_country_for_llm_judge": {
+      "rows": 20,
+      "valid_judgments": 20,
+      "validation_failures": 0,
+      "overall": {
+        "n": 20,
+        "mean_meaning_preservation": 3.8,
+        "mean_model_meaning_score": 3.8,
+        "negation_mismatch_rate_pct": 0.0,
+        "meaning_pass_rate_pct": 60.0,
+        "mean_dialect_residue": 2.75,
+        "dialect_clean_rate_pct": 50.0,
+        "combined_pass_rate_pct": 20.0,
+        "mean_confidence": 5.0
+      },
+      "per_dialect": {
+        "BEI": {
+          "n": 4,
+          "mean_meaning_preservation": 3.5,
+          "mean_model_meaning_score": 3.5,
+          "negation_mismatch_rate_pct": 0.0,
+          "meaning_pass_rate_pct": 50.0,
+          "mean_dialect_residue": 2.75,
+          "dialect_clean_rate_pct": 50.0,
+          "combined_pass_rate_pct": 0.0,
+          "mean_confidence": 5.0
+        },
+        "CAI": {
+          "n": 4,
+          "mean_meaning_preservation": 5.0,
+          "mean_model_meaning_score": 5.0,
+          "negation_mismatch_rate_pct": 0.0,
+          "meaning_pass_rate_pct": 100.0,
+          "mean_dialect_residue": 2.0,
+          "dialect_clean_rate_pct": 75.0,
+          "combined_pass_rate_pct": 75.0,
+          "mean_confidence": 5.0
+        },
+        "DOH": {
+          "n": 4,
+          "mean_meaning_preservation": 3.75,
+          "mean_model_meaning_score": 3.75,
+          "negation_mismatch_rate_pct": 0.0,
+          "meaning_pass_rate_pct": 50.0,
+          "mean_dialect_residue": 3.5,
+          "dialect_clean_rate_pct": 25.0,
+          "combined_pass_rate_pct": 0.0,
+          "mean_confidence": 5.0
+        },
+        "RAB": {
+          "n": 4,
+          "mean_meaning_preservation": 3.0,
+          "mean_model_meaning_score": 3.0,
+          "negation_mismatch_rate_pct": 0.0,
+          "meaning_pass_rate_pct": 25.0,
+          "mean_dialect_residue": 2.5,
+          "dialect_clean_rate_pct": 50.0,
+          "combined_pass_rate_pct": 0.0,
+          "mean_confidence": 5.0
+        },
+        "TUN": {
+          "n": 4,
+          "mean_meaning_preservation": 3.75,
+          "mean_model_meaning_score": 3.75,
+          "negation_mismatch_rate_pct": 0.0,
+          "meaning_pass_rate_pct": 75.0,
+          "mean_dialect_residue": 3.0,
+          "dialect_clean_rate_pct": 50.0,
+          "combined_pass_rate_pct": 25.0,
+          "mean_confidence": 5.0
+        }
+      },
+      "failed_rows": [],
+      "judged_file": "one_per_country_for_llm_judge_judged.jsonl",
+      "by_system": {
+        "DPO": {
+          "n": 5,
+          "overall": {
+            "n": 5,
+            "mean_meaning_preservation": 2.6,
+            "mean_model_meaning_score": 2.6,
+            "negation_mismatch_rate_pct": 0.0,
+            "meaning_pass_rate_pct": 20.0,
+            "mean_dialect_residue": 1.6,
+            "dialect_clean_rate_pct": 80.0,
+            "combined_pass_rate_pct": 20.0,
+            "mean_confidence": 5.0
+          },
+          "per_dialect": {
+            "BEI": {
+              "n": 1,
+              "mean_meaning_preservation": 2.0,
+              "mean_model_meaning_score": 2.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 0.0,
+              "mean_dialect_residue": 1.0,
+              "dialect_clean_rate_pct": 100.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            },
+            "CAI": {
+              "n": 1,
+              "mean_meaning_preservation": 5.0,
+              "mean_model_meaning_score": 5.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 100.0,
+              "mean_dialect_residue": 1.0,
+              "dialect_clean_rate_pct": 100.0,
+              "combined_pass_rate_pct": 100.0,
+              "mean_confidence": 5.0
+            },
+            "DOH": {
+              "n": 1,
+              "mean_meaning_preservation": 3.0,
+              "mean_model_meaning_score": 3.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 0.0,
+              "mean_dialect_residue": 4.0,
+              "dialect_clean_rate_pct": 0.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            },
+            "RAB": {
+              "n": 1,
+              "mean_meaning_preservation": 2.0,
+              "mean_model_meaning_score": 2.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 0.0,
+              "mean_dialect_residue": 1.0,
+              "dialect_clean_rate_pct": 100.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            },
+            "TUN": {
+              "n": 1,
+              "mean_meaning_preservation": 1.0,
+              "mean_model_meaning_score": 1.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 0.0,
+              "mean_dialect_residue": 1.0,
+              "dialect_clean_rate_pct": 100.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            }
+          },
+          "failed_rows": []
+        },
+        "Identity": {
+          "n": 5,
+          "overall": {
+            "n": 5,
+            "mean_meaning_preservation": 5.0,
+            "mean_model_meaning_score": 5.0,
+            "negation_mismatch_rate_pct": 0.0,
+            "meaning_pass_rate_pct": 100.0,
+            "mean_dialect_residue": 5.0,
+            "dialect_clean_rate_pct": 0.0,
+            "combined_pass_rate_pct": 0.0,
+            "mean_confidence": 5.0
+          },
+          "per_dialect": {
+            "BEI": {
+              "n": 1,
+              "mean_meaning_preservation": 5.0,
+              "mean_model_meaning_score": 5.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 100.0,
+              "mean_dialect_residue": 5.0,
+              "dialect_clean_rate_pct": 0.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            },
+            "CAI": {
+              "n": 1,
+              "mean_meaning_preservation": 5.0,
+              "mean_model_meaning_score": 5.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 100.0,
+              "mean_dialect_residue": 5.0,
+              "dialect_clean_rate_pct": 0.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            },
+            "DOH": {
+              "n": 1,
+              "mean_meaning_preservation": 5.0,
+              "mean_model_meaning_score": 5.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 100.0,
+              "mean_dialect_residue": 5.0,
+              "dialect_clean_rate_pct": 0.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            },
+            "RAB": {
+              "n": 1,
+              "mean_meaning_preservation": 5.0,
+              "mean_model_meaning_score": 5.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 100.0,
+              "mean_dialect_residue": 5.0,
+              "dialect_clean_rate_pct": 0.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            },
+            "TUN": {
+              "n": 1,
+              "mean_meaning_preservation": 5.0,
+              "mean_model_meaning_score": 5.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 100.0,
+              "mean_dialect_residue": 5.0,
+              "dialect_clean_rate_pct": 0.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            }
+          },
+          "failed_rows": []
+        },
+        "SFT": {
+          "n": 5,
+          "overall": {
+            "n": 5,
+            "mean_meaning_preservation": 3.0,
+            "mean_model_meaning_score": 3.0,
+            "negation_mismatch_rate_pct": 0.0,
+            "meaning_pass_rate_pct": 40.0,
+            "mean_dialect_residue": 1.0,
+            "dialect_clean_rate_pct": 100.0,
+            "combined_pass_rate_pct": 40.0,
+            "mean_confidence": 5.0
+          },
+          "per_dialect": {
+            "BEI": {
+              "n": 1,
+              "mean_meaning_preservation": 2.0,
+              "mean_model_meaning_score": 2.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 0.0,
+              "mean_dialect_residue": 1.0,
+              "dialect_clean_rate_pct": 100.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            },
+            "CAI": {
+              "n": 1,
+              "mean_meaning_preservation": 5.0,
+              "mean_model_meaning_score": 5.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 100.0,
+              "mean_dialect_residue": 1.0,
+              "dialect_clean_rate_pct": 100.0,
+              "combined_pass_rate_pct": 100.0,
+              "mean_confidence": 5.0
+            },
+            "DOH": {
+              "n": 1,
+              "mean_meaning_preservation": 2.0,
+              "mean_model_meaning_score": 2.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 0.0,
+              "mean_dialect_residue": 1.0,
+              "dialect_clean_rate_pct": 100.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            },
+            "RAB": {
+              "n": 1,
+              "mean_meaning_preservation": 2.0,
+              "mean_model_meaning_score": 2.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 0.0,
+              "mean_dialect_residue": 1.0,
+              "dialect_clean_rate_pct": 100.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            },
+            "TUN": {
+              "n": 1,
+              "mean_meaning_preservation": 4.0,
+              "mean_model_meaning_score": 4.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 100.0,
+              "mean_dialect_residue": 1.0,
+              "dialect_clean_rate_pct": 100.0,
+              "combined_pass_rate_pct": 100.0,
+              "mean_confidence": 5.0
+            }
+          },
+          "failed_rows": []
+        },
+        "Zero-shot": {
+          "n": 5,
+          "overall": {
+            "n": 5,
+            "mean_meaning_preservation": 4.6,
+            "mean_model_meaning_score": 4.6,
+            "negation_mismatch_rate_pct": 0.0,
+            "meaning_pass_rate_pct": 80.0,
+            "mean_dialect_residue": 3.4,
+            "dialect_clean_rate_pct": 20.0,
+            "combined_pass_rate_pct": 20.0,
+            "mean_confidence": 5.0
+          },
+          "per_dialect": {
+            "BEI": {
+              "n": 1,
+              "mean_meaning_preservation": 5.0,
+              "mean_model_meaning_score": 5.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 100.0,
+              "mean_dialect_residue": 4.0,
+              "dialect_clean_rate_pct": 0.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            },
+            "CAI": {
+              "n": 1,
+              "mean_meaning_preservation": 5.0,
+              "mean_model_meaning_score": 5.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 100.0,
+              "mean_dialect_residue": 1.0,
+              "dialect_clean_rate_pct": 100.0,
+              "combined_pass_rate_pct": 100.0,
+              "mean_confidence": 5.0
+            },
+            "DOH": {
+              "n": 1,
+              "mean_meaning_preservation": 5.0,
+              "mean_model_meaning_score": 5.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 100.0,
+              "mean_dialect_residue": 4.0,
+              "dialect_clean_rate_pct": 0.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            },
+            "RAB": {
+              "n": 1,
+              "mean_meaning_preservation": 3.0,
+              "mean_model_meaning_score": 3.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 0.0,
+              "mean_dialect_residue": 3.0,
+              "dialect_clean_rate_pct": 0.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            },
+            "TUN": {
+              "n": 1,
+              "mean_meaning_preservation": 5.0,
+              "mean_model_meaning_score": 5.0,
+              "negation_mismatch_rate_pct": 0.0,
+              "meaning_pass_rate_pct": 100.0,
+              "mean_dialect_residue": 5.0,
+              "dialect_clean_rate_pct": 0.0,
+              "combined_pass_rate_pct": 0.0,
+              "mean_confidence": 5.0
+            }
+          },
+          "failed_rows": []
+        }
+      }
+    }
+  }
+}

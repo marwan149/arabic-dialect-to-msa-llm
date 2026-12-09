@@ -1,0 +1,31 @@
+# Large base-model checkpoints exceed GitHub's file limit.
+*.gguf
+*.safetensors
+!Models/**/adapter_model.safetensors
+Models/sft_qwen3.5-0.8b/tokenizer.json
+Models/dpo_qwen3.5-0.8b/tokenizer.json
+
+# Upstream llama.cpp checkout (including its separate Git history).
+Models/llama.cpp/
+
+# MADAR-derived data and predictions contain dataset text; obtain/use them under
+# the dataset's terms rather than redistributing them from this repository.
+Data/*.jsonl
+Data/MADAR/*.tsv
+Cloud Training/data/*.jsonl
+Cloud Training/kaggle/dataset/*.jsonl
+Cloud Training/kaggle/dataset/dataset-metadata.json
+Cloud Training/kaggle/kernel/kernel-metadata.json
+Cloud Training/results/**/*.jsonl
+results/**/*.jsonl
+LLM revision/one_per_country_for_llm_judge.json
+LLM revision/LLMJudge/**/*.jsonl
+
+# Local editor settings and generated LaTeX files.
+.vscode/
+__pycache__/
+*.py[cod]
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc

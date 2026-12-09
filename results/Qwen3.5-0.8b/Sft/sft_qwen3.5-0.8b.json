@@ -1,0 +1,81 @@
+{
+  "overall": {
+    "n": 1000,
+    "BLEU": 14.94,
+    "chrF++": 35.87,
+    "BLEU_norm": 15.7,
+    "chrF++_norm": 36.95,
+    "BERTScore_F1": 83.12,
+    "copy_rate": 0.0,
+    "copy_rate_norm": 0.6,
+    "ref_equals_src": 0.0
+  },
+  "per_dialect": {
+    "BEI": {
+      "n": 200,
+      "BLEU": 16.28,
+      "chrF++": 36.82,
+      "BLEU_norm": 17.05,
+      "chrF++_norm": 37.97,
+      "BERTScore_F1": 83.54,
+      "copy_rate": 0.0,
+      "copy_rate_norm": 0.5,
+      "ref_equals_src": 0.0
+    },
+    "CAI": {
+      "n": 200,
+      "BLEU": 17.34,
+      "chrF++": 39.03,
+      "BLEU_norm": 18.26,
+      "chrF++_norm": 40.18,
+      "BERTScore_F1": 84.23,
+      "copy_rate": 0.0,
+      "copy_rate_norm": 2.0,
+      "ref_equals_src": 0.0
+    },
+    "DOH": {
+      "n": 200,
+      "BLEU": 16.1,
+      "chrF++": 38.53,
+      "BLEU_norm": 17.11,
+      "chrF++_norm": 39.72,
+      "BERTScore_F1": 84.33,
+      "copy_rate": 0.0,
+      "copy_rate_norm": 0.0,
+      "ref_equals_src": 0.0
+    },
+    "RAB": {
+      "n": 200,
+      "BLEU": 12.8,
+      "chrF++": 33.75,
+      "BLEU_norm": 13.65,
+      "chrF++_norm": 34.94,
+      "BERTScore_F1": 82.34,
+      "copy_rate": 0.0,
+      "copy_rate_norm": 0.0,
+      "ref_equals_src": 0.0
+    },
+    "TUN": {
+      "n": 200,
+      "BLEU": 12.26,
+      "chrF++": 31.33,
+      "BLEU_norm": 12.55,
+      "chrF++_norm": 32.02,
+      "BERTScore_F1": 81.17,
+      "copy_rate": 0.0,
+      "copy_rate_norm": 0.5,
+      "ref_equals_src": 0.0
+    }
+  },
+  "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+  "chrf_signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0",
+  "bertscore_model": "bert-base-multilingual-cased",
+  "note": "*_norm = punctuation spacing + alef/yaa/diacritic normalisation applied to hyp and ref",
+  "system": "sft_qwen3.5-0.8b",
+  "decoding": {
+    "max_new_tokens": 96,
+    "do_sample": false
+  },
+  "prompt_profile": "baseline",
+  "model_path": "/home/marwanashref1/NLP/Project/Models/qwen3.5-0.8b"
+}

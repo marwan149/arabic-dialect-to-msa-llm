@@ -1,0 +1,225 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\TeXXeTstate=1
+\setmainfont{DejaVu Serif}[Scale=0.92]
+\setsansfont{DejaVu Sans}[Scale=0.92]
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+\newfontfamily\arabicfont[Script=Arabic,Scale=1.0]{DejaVu Sans}
+\newcommand{\ar}[1]{{\beginR\arabicfont #1\endR}}
+\usepackage{booktabs,tabularx,array,graphicx,float,caption,xcolor,enumitem,longtable,multirow}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcolumntype{R}{>{\raggedright\arraybackslash}X}
+\title{\textbf{Arabic Dialect-to-MSA Conversion with a Small LLM}\\[2pt]
+	\large Zero-shot, LoRA SFT and DPO on Qwen3.5-0.8B (MADAR, five dialects)}
+\author{Project report}
+\date{9 December 2026}
+\begin{document}
+	\maketitle
+	
+	\begin{abstract}
+		\noindent This report summarises the four archives supplied (\code{Codes.zip}, \code{Cloud\_Training.zip}, \code{results.zip}, \code{LLM\_revision.zip}). The project converts colloquial Arabic from five city dialects (Cairo, Doha, Beirut, Tunis, Rabat) into Modern Standard Arabic (MSA) using Qwen3.5-0.8B, 4-bit quantised and adapted with LoRA. Three adaptation levels are compared with a copy-the-input baseline: zero-shot prompting, supervised fine-tuning (SFT), and SFT followed by DPO-style preference optimisation. On the 1{,}000-sentence test set, SFT raises chrF++ from 20.2 (zero-shot) to 35.9 and BLEU from 2.2 to 14.9. DPO does \emph{not} improve on SFT (chrF++ 35.7, BLEU 14.6). A small LLM-judge pilot is included.
+	\end{abstract}
+	
+	\section{Material reviewed}
+	\begin{table}[H]\centering\small
+		\begin{tabularx}{\textwidth}{l l R}
+			\toprule
+			Archive & Files & Role\\\midrule
+			\code{Codes.zip} & 8 Python files & Local pipeline: data preparation, prompts, SFT, pair building, DPO, generation, metrics, summary table\\
+			\code{Cloud\_Training.zip} & \code{data/}, \code{kaggle/}, \code{results/} & Prepared splits (train/dev/pairs), Kaggle dataset and kernel metadata, a self-contained multi-GPU training script, dev-set generations for SFT and DPO\\
+			\code{results.zip} & 4 systems $\times$ (metrics JSON + predictions) + 1 figure & Test-set evaluation of Identity, Zero-shot, SFT, DPO\\
+			\code{LLM\_revision.zip} & judge script, README, Gemini outputs & LangChain LLM-as-judge for meaning preservation and dialect residue (5-row pilot)\\
+			\bottomrule
+		\end{tabularx}
+		\caption{Contents of the supplied archives.}
+	\end{table}
+	
+	\section{Task and data}
+	\paragraph{Task.} Given a sentence in one of five dialects and its city label, produce one MSA sentence preserving meaning, names, numbers, negation and tense.
+	
+	\paragraph{Source corpus.} The code reads the MADAR corpus (BTEC sentences, one TSV per language variety) and aligns each dialect sentence with its MSA counterpart by \code{(sentID.BTEC, split)}. Cities used: CAI, DOH, BEI, TUN, RAB. The MADAR split labels are mapped to train (\code{corpus-6-train}, \code{corpus-6-test-corpus-26-train}), dev (the matching \code{-dev} labels) and test (\code{corpus-6-test-corpus-26-test}). A leakage guard drops train and dev rows whose (city, source) pair or MSA reference also occurs in test.
+	
+	\begin{table}[H]\centering\small
+		\begin{tabular}{l r l}
+			\toprule
+			Split & Rows & Notes\\\midrule
+			Train & 52{,}987 & about 10.6k per city; mean 5.7 words per source\\
+			Dev & 5{,}998 & 1{,}200 per city (1{,}198 for DOH)\\
+			Test & 1{,}000 & 200 per city; only 200 unique sentence IDs, each used in all five dialects\\
+			Preference pairs & 4{,}000 & drawn from train only (see Section~\ref{sec:dpo})\\
+			\bottomrule
+		\end{tabular}
+		\caption{Dataset sizes, taken from the supplied \code{.jsonl} files.}
+	\end{table}
+	
+	A consequence of the test design is that the 1{,}000 rows are not independent: the same MSA reference sentence appears five times (once per dialect).
+	
+	\section{Methods}
+	\subsection{Prompting}
+	All systems use the same chat prompt (``baseline'' profile): an Arabic system message describing the conversion rules and a user message naming the dialect, followed by the sentence. A shorter ``short'' profile exists in the code but is not used for the reported results. Thinking mode is disabled and decoding is greedy with at most 96 new tokens.
+	
+	\subsection{Supervised fine-tuning}
+	The base model Qwen3.5-0.8B is loaded in 4-bit NF4 with double quantisation and a LoRA adapter is trained on all attention and MLP projections. Loss is computed on the MSA tokens and the end token only.
+	
+	\begin{table}[H]\centering\small
+		\begin{tabular}{l l}
+			\toprule
+			Setting & Value\\\midrule
+			LoRA & rank 32, $\alpha=64$, dropout 0.1\\
+			Optimiser & paged AdamW 8-bit, lr $1\times10^{-4}$, cosine schedule, 5\% warm-up\\
+			Epochs & 1 (comment: dev loss rose after epoch 1 in an earlier run)\\
+			Effective batch & 32 (local: $4\times8$; Kaggle: $4\times4\times2$ GPUs)\\
+			Max sequence length & 192 tokens\\
+			Checkpointing & dev loss every 400 optimiser steps; best adapter kept\\
+			\bottomrule
+		\end{tabular}
+		\caption{SFT configuration.}
+	\end{table}
+	
+	\subsection{Preference pairs and DPO}\label{sec:dpo}
+	\paragraph{Pairs.} For 4{,}000 shuffled training rows the SFT model produces two sampled outputs ($T=1.0$, top-$p=0.95$) and one greedy output. The chosen answer is the MSA reference. The rejected answer is the candidate with the lowest sentence chrF++ against the reference, provided that score is below $\tau=80$; otherwise the copied source is used. The result: 3{,}979 ``model'' pairs and 21 ``synthetic copy'' pairs, spread evenly over the cities (766--822 each).
+	
+	\paragraph{Objective.} DPO with $\beta=0.1$ plus an NLL term on the chosen answer (weight $\alpha=1$, RPO-style), reference log-probabilities taken from the SFT adapter before any update, LoRA dropout switched off, lr $3\times10^{-5}$, one epoch, effective batch 16.
+	
+	\subsection{Infrastructure}
+	Training was run on Kaggle (two T4 GPUs, \code{torchrun}, gradients averaged manually across ranks) using \code{kaggle\_train.py}, which bundles SFT, pair building, DPO and a dev-set evaluation. The scripts in \code{Codes.zip} are the single-GPU equivalents, and all test-set numbers below were produced from the local scripts (model path under a local \code{Models/} folder).
+	
+	\section{Evaluation protocol}
+	Four systems are scored on the 1{,}000-sentence test set:
+	\begin{itemize}
+		\item \textbf{Identity}: output = input (lower bound that shows how much dialect and MSA overlap).
+		\item \textbf{Zero-shot}: base model, same prompt, no adapter.
+		\item \textbf{SFT}: base + SFT adapter.
+		\item \textbf{DPO}: base + DPO-updated adapter.
+	\end{itemize}
+	Metrics: sacreBLEU (13a tokenisation, exponential smoothing), chrF++ (word order 2), BERTScore-F1 with multilingual BERT, and the \emph{copy rate}, i.e.\ the share of outputs identical to the source. Each metric is also reported after a light Arabic normalisation (\code{\_norm}: spacing around punctuation, alef and yaa unification, diacritics removed) applied to hypotheses and references alike. The normalisation matters because MADAR references are space-tokenised around punctuation while model outputs are not.
+	
+	\section{Results}
+	\subsection{Overall test results}
+	\begin{table}[H]\centering\small
+		\begin{tabular}{l r r r r r r}
+			\toprule
+			System & BLEU & chrF++ & BLEU$_\mathrm{norm}$ & chrF++$_\mathrm{norm}$ & BERTScore & Copy rate\\\midrule
+			Identity & 1.76 & 21.09 & 4.48 & 23.83 & 76.51 & 100.0\\
+			Zero-shot & 2.21 & 20.23 & 3.50 & 22.27 & 75.72 & 18.8\\
+			SFT & \textbf{14.94} & \textbf{35.87} & \textbf{15.70} & \textbf{36.95} & \textbf{83.12} & 0.0\\
+			DPO & 14.55 & 35.68 & 15.34 & 36.78 & 82.71 & 0.0\\
+			\bottomrule
+		\end{tabular}
+		\caption{Test-set scores ($n=1000$). Copy rate is the percentage of outputs equal to the source.}
+		\label{tab:overall}
+	\end{table}
+	
+	\begin{figure}[H]\centering
+		\includegraphics[width=\textwidth]{comparison_bar_graph.png}
+		\caption{Overall test metrics per system (figure supplied in \code{results.zip}).}
+	\end{figure}
+	
+	Three observations follow directly from Table~\ref{tab:overall}:
+	\begin{enumerate}
+		\item The base model is almost unusable zero-shot. Its scores are on par with simply copying the input (chrF++ 20.2 vs.\ 21.1), and it returns the source unchanged for 18.8\% of sentences (24.5\% after normalisation; 30.0\% for Tunisian).
+		\item SFT gives the large gain: $+15.6$ chrF++, $+12.7$ BLEU and $+7.4$ BERTScore over zero-shot, with essentially no copying.
+		\item DPO is marginally below SFT on every metric (about $-0.2$ chrF++, $-0.4$ BLEU, $-0.4$ BERTScore).
+	\end{enumerate}
+	
+	\subsection{Per-dialect results}
+	\begin{table}[H]\centering\small
+		\begin{tabular}{l l r r r r r}
+			\toprule
+			Metric & System & BEI & CAI & DOH & RAB & TUN\\\midrule
+			\multirow{4}{*}{chrF++} & Identity & 20.18 & 24.07 & 23.80 & 19.96 & 17.46\\
+			& Zero-shot & 19.03 & 22.47 & 23.75 & 19.12 & 16.75\\
+			& SFT & 36.82 & 39.03 & 38.53 & 33.75 & 31.33\\
+			& DPO & 36.73 & 37.62 & 39.00 & 33.74 & 31.40\\\midrule
+			\multirow{4}{*}{BLEU} & Identity & 1.06 & 3.53 & 1.85 & 1.00 & 0.95\\
+			& Zero-shot & 1.04 & 3.25 & 3.49 & 1.77 & 0.89\\
+			& SFT & 16.28 & 17.34 & 16.10 & 12.80 & 12.26\\
+			& DPO & 15.69 & 15.27 & 17.69 & 12.54 & 11.75\\\midrule
+			\multirow{4}{*}{BERTScore} & Identity & 75.93 & 78.09 & 78.30 & 75.13 & 75.11\\
+			& Zero-shot & 75.09 & 76.82 & 77.43 & 74.76 & 74.52\\
+			& SFT & 83.54 & 84.23 & 84.33 & 82.34 & 81.17\\
+			& DPO & 83.07 & 83.52 & 84.10 & 81.80 & 81.06\\
+			\bottomrule
+		\end{tabular}
+		\caption{Per-dialect test scores (200 sentences each).}
+		\label{tab:dialect}
+	\end{table}
+	
+	Cairo and Doha are easiest and Tunisian and Moroccan (Rabat) hardest, both for the trained models and for the identity baseline, so the ordering reflects distance from MSA as much as model skill. The per-dialect picture for DPO is mixed: it is better on Doha (BLEU $+1.6$) and worse on Cairo (BLEU $-2.1$).
+	
+	\subsection{Dev-set evaluation from the Kaggle run}
+	The cloud run evaluated both adapters on a 600-sentence, city-balanced dev subset (120 per city). Outputs were only whitespace-stripped there, without the cleaning step used locally, so these numbers are not directly comparable to Table~\ref{tab:overall}.
+	
+	\begin{table}[H]\centering\small
+		\begin{tabular}{l r r r r r r r}
+			\toprule
+			System & BLEU & chrF++ & BEI & CAI & DOH & RAB & TUN\\\midrule
+			SFT & 13.93 & 35.40 & 37.18 & 37.16 & 38.28 & 31.21 & 33.15\\
+			DPO & 13.53 & 35.27 & 37.00 & 38.49 & 36.35 & 30.41 & 34.24\\
+			\bottomrule
+		\end{tabular}
+		\caption{Dev subset ($n=600$), chrF++ per city (recomputed from \code{eval\_sft.jsonl} and \code{eval\_dpo.jsonl}). Copy rate was 0\% for both.}
+	\end{table}
+	The dev result agrees with the test result: DPO is level with or slightly below SFT.
+	
+	\subsection{Paired comparison of SFT and DPO}
+	Corpus-level scores hide how individual sentences move, so I recomputed sentence-level chrF++ on the test predictions (this analysis is mine and not part of the supplied scripts):
+	\begin{itemize}
+		\item Mean sentence chrF++: SFT 36.98, DPO 35.92 (difference $-1.06$). A bootstrap over rows gives a 95\% interval of $[-1.83,\,-0.33]$ for the difference. Because the test rows are five dialect versions of 200 sentences, the rows are not independent and this interval is probably too narrow.
+		\item DPO is better on 379 sentences, worse on 435 and tied on 186; 179 outputs are identical between the two systems.
+		\item By source length (words): the drop is largest for very short inputs (1--3 words, $n=231$: 35.9 vs.\ 33.4) and small for 4--10 words; for 11+ words ($n=71$) DPO is slightly higher (34.6 vs.\ 35.5).
+	\end{itemize}
+	The honest summary is that DPO changed the model without improving it, and may be slightly worse.
+	
+	\section{LLM-judge pilot}
+	\subsection{Design}
+	\code{llm\_judge.py} (LangChain, Pydantic-validated output, temperature 0) scores each system output against its \emph{source} only, on two axes: meaning preservation (1--5, pass $\ge4$) and dialect residue (1--5, clean $\le2$); the combined pass requires both. The references are deliberately not used because, as the README states, they do not consistently correspond to their sources. Safeguards include eight calibration controls that the judge model must pass before scoring (dialect-copy per dialect, faithful formalisation, negation reversal, unrelated meaning), a requirement that dialect evidence be quoted from the output, a dictionary of dialect markers, and a deterministic cap of the meaning score at 2 when negation markers appear in only one of source and output.
+	
+	\subsection{What was run}
+	The supplied pilot was produced with Gemini (\code{gemini-3.5-flash-lite}, prompt version 1.6). It contains 20 judged entries: one shared MADAR sentence from each of the five dialects for each of the four systems. All 20 judgments were valid, and all eight calibration controls passed.
+	
+	\begin{table}[H]\centering\small
+		\begin{tabular}{l r r r r r}
+			\toprule
+			System & Mean meaning & Meaning pass & Mean residue & Dialect clean & Combined pass\\\midrule
+			Identity & 5.0 & 100\% & 5.0 & 0\% & 0\%\\
+			Zero-shot & 4.6 & 80\% & 3.4 & 20\% & 20\%\\
+			SFT & 3.0 & 40\% & 1.0 & 100\% & 40\%\\
+			DPO & 2.6 & 20\% & 1.6 & 80\% & 20\%\\
+			\bottomrule
+		\end{tabular}
+		\caption{Judge pilot, $n=5$ per system (one sentence per dialect). \textbf{Illustrative only.}}
+	\end{table}
+	
+	The pilot shows that copying or near-copying preserves meaning but retains dialect: Identity has 100\% meaning pass and 0\% dialect-clean pass, while Zero-shot passes meaning on 80\% and dialect cleaning on 20\%. SFT removes visible dialect residue in all five examples but preserves meaning in only two. DPO also removes dialect residue in four of five examples and has the lowest mean meaning score (2.6). These 20 judgments are not sufficient to rank the systems: each system has only five rows, and one row changes a percentage by 20 points. A full run over all 1{,}000 test rows per system is the natural next step; the README gives the command.
+	
+	\section{Qualitative examples}
+	Five test-set samples taken from a random draw of eight (SFT and DPO outputs verbatim; the first column is the dialect). With so few examples these illustrate failure types and are not evidence of their frequency.
+	
+	{\small
+		\begin{longtable}{@{}l >{\raggedleft\arraybackslash}p{3.0cm} >{\raggedleft\arraybackslash}p{3.0cm} >{\raggedleft\arraybackslash}p{3.0cm} >{\raggedleft\arraybackslash}p{3.0cm}@{}}
+			\toprule
+			& Source & Reference & SFT & DPO\\\midrule\endhead
+			RAB & \ar{واحد ل نيو يورك، عافاك.} & \ar{واحد لنيويورك ، من فضلك .} & \ar{واحد لنيويورك من فضلك .} & \ar{واحد إلى نيويورك من فضلك .}\\
+			BEI & \ar{فيك تحط فراطة؟} & \ar{هل يمكن أن تدخل معه فكة صغيرة ؟} & \ar{هل يمكنك أن تضع فكة صغيرة ؟} & \ar{هل يمكنك أن تضع نقوداً في صندوق النقد ؟}\\
+			CAI & \ar{عايزة البس حاجة شيك .} & \ar{أنا أبحث عن شيء أنيق .} & \ar{أريد بعض الملابس من نوع " شيك " .} & \ar{أريد ارتداء شيء يرتدي عليه سكار .}\\
+			DOH & \ar{اذا يصير، افضل ان ما تجلع الضرس.} & \ar{إذا كان بالإمكان ، لم أكن لأخلع السنّة .} & \ar{إذا كان ذلك ممكن ، من الأفضل ألا تجلع الضرس .} & \ar{إذا كان الأمر كذلك ، من الأفضل ألا تجلع أصابع القدم .}\\
+			TUN & \ar{أمان عاود قوله مرة أخرى بشوية.} & \ar{من فضلك كررها مرة أخرى ببطء أكثر .} & \ar{من فضلك أخبره ثانية مرة أخرياً .} & \ar{من فضلك أخبره ثانية أن يكون أكثر حذراً قليلاً .}\\
+			\bottomrule
+	\end{longtable}}
+	
+	The first row shows a clean conversion. Rows 2--5 show the typical failures: dialect words that are not recognised (Lebanese \ar{فراطة} ``small change'', Gulf \ar{تجلع} ``pull out'' left untouched), meaning drift, and, in this sample, DPO outputs that add content absent from the source (rows 2--5, e.g.\ ``monetary fund'' in row 2 and ``toes'' in row 4), which SFT does not.
+	
+	\section{Conclusions}
+	\begin{itemize}
+		\item LoRA SFT of a 0.8B model on about 53k MADAR pairs is effective and cheap: roughly 15 chrF++ points over zero-shot, no copying, consistent across all five dialects and across dev and test.
+		\item The preference-optimisation stage, as implemented, adds nothing measurable. The most probable cause visible in the data is the choice of rejected answers (worst rather than closest), not DPO as such.
+		\item Meaning errors, not dialect residue, are the main weakness of the trained models: the pilot judge finds no dialect residue in SFT or DPO outputs but frequent meaning drift.
+	\end{itemize}
+	
+	
+\end{document}

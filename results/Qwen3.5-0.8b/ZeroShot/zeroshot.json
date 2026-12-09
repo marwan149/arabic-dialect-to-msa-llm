@@ -1,0 +1,82 @@
+{
+  "overall": {
+    "n": 1000,
+    "BLEU": 2.21,
+    "chrF++": 20.23,
+    "BLEU_norm": 3.5,
+    "chrF++_norm": 22.27,
+    "BERTScore_F1": 75.72,
+    "copy_rate": 18.8,
+    "copy_rate_norm": 24.5,
+    "ref_equals_src": 0.0
+  },
+  "per_dialect": {
+    "BEI": {
+      "n": 200,
+      "BLEU": 1.04,
+      "chrF++": 19.03,
+      "BLEU_norm": 2.13,
+      "chrF++_norm": 20.9,
+      "BERTScore_F1": 75.09,
+      "copy_rate": 16.5,
+      "copy_rate_norm": 28.0,
+      "ref_equals_src": 0.0
+    },
+    "CAI": {
+      "n": 200,
+      "BLEU": 3.25,
+      "chrF++": 22.47,
+      "BLEU_norm": 5.26,
+      "chrF++_norm": 24.66,
+      "BERTScore_F1": 76.82,
+      "copy_rate": 10.0,
+      "copy_rate_norm": 18.5,
+      "ref_equals_src": 0.0
+    },
+    "DOH": {
+      "n": 200,
+      "BLEU": 3.49,
+      "chrF++": 23.75,
+      "BLEU_norm": 5.26,
+      "chrF++_norm": 26.06,
+      "BERTScore_F1": 77.43,
+      "copy_rate": 17.5,
+      "copy_rate_norm": 21.0,
+      "ref_equals_src": 0.0
+    },
+    "RAB": {
+      "n": 200,
+      "BLEU": 1.77,
+      "chrF++": 19.12,
+      "BLEU_norm": 2.55,
+      "chrF++_norm": 21.07,
+      "BERTScore_F1": 74.76,
+      "copy_rate": 20.0,
+      "copy_rate_norm": 22.5,
+      "ref_equals_src": 0.0
+    },
+    "TUN": {
+      "n": 200,
+      "BLEU": 0.89,
+      "chrF++": 16.75,
+      "BLEU_norm": 1.23,
+      "chrF++_norm": 18.65,
+      "BERTScore_F1": 74.52,
+      "copy_rate": 30.0,
+      "copy_rate_norm": 32.5,
+      "ref_equals_src": 0.0
+    }
+  },
+  "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+  "chrf_signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0",
+  "bertscore_model": "bert-base-multilingual-cased",
+  "note": "*_norm = punctuation spacing + alef/yaa/diacritic normalisation applied to hyp and ref",
+  "system": "zeroshot",
+  "model_path": "/home/marwanashref1/NLP/Project/Models/qwen3.5-0.8b",
+  "decoding": {
+    "max_new_tokens": 96,
+    "do_sample": false,
+    "repetition_penalty": 1.05
+  },
+  "prompt_profile": "baseline"
+}

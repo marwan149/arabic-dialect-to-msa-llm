@@ -1,0 +1,77 @@
+{
+  "overall": {
+    "n": 1000,
+    "BLEU": 1.76,
+    "chrF++": 21.09,
+    "BLEU_norm": 4.48,
+    "chrF++_norm": 23.83,
+    "BERTScore_F1": 76.51,
+    "copy_rate": 100.0,
+    "copy_rate_norm": 100.0,
+    "ref_equals_src": 0.0
+  },
+  "per_dialect": {
+    "BEI": {
+      "n": 200,
+      "BLEU": 1.06,
+      "chrF++": 20.18,
+      "BLEU_norm": 2.53,
+      "chrF++_norm": 22.48,
+      "BERTScore_F1": 75.93,
+      "copy_rate": 100.0,
+      "copy_rate_norm": 100.0,
+      "ref_equals_src": 0.0
+    },
+    "CAI": {
+      "n": 200,
+      "BLEU": 3.53,
+      "chrF++": 24.07,
+      "BLEU_norm": 7.19,
+      "chrF++_norm": 27.13,
+      "BERTScore_F1": 78.09,
+      "copy_rate": 100.0,
+      "copy_rate_norm": 100.0,
+      "ref_equals_src": 0.0
+    },
+    "DOH": {
+      "n": 200,
+      "BLEU": 1.85,
+      "chrF++": 23.8,
+      "BLEU_norm": 6.68,
+      "chrF++_norm": 27.53,
+      "BERTScore_F1": 78.3,
+      "copy_rate": 100.0,
+      "copy_rate_norm": 100.0,
+      "ref_equals_src": 0.0
+    },
+    "RAB": {
+      "n": 200,
+      "BLEU": 1.0,
+      "chrF++": 19.96,
+      "BLEU_norm": 3.08,
+      "chrF++_norm": 22.35,
+      "BERTScore_F1": 75.13,
+      "copy_rate": 100.0,
+      "copy_rate_norm": 100.0,
+      "ref_equals_src": 0.0
+    },
+    "TUN": {
+      "n": 200,
+      "BLEU": 0.95,
+      "chrF++": 17.46,
+      "BLEU_norm": 2.26,
+      "chrF++_norm": 19.68,
+      "BERTScore_F1": 75.11,
+      "copy_rate": 100.0,
+      "copy_rate_norm": 100.0,
+      "ref_equals_src": 0.0
+    }
+  },
+  "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+  "chrf_signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0",
+  "bertscore_model": "bert-base-multilingual-cased",
+  "note": "*_norm = punctuation spacing + alef/yaa/diacritic normalisation applied to hyp and ref",
+  "system": "identity",
+  "decoding": "n/a",
+  "prompt_profile": "n/a"
+}
